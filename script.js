@@ -1,12 +1,16 @@
 // 1. Lê o que já está salvo ou começa com um exemplo fictício
-let baterias = JSON.parse(localStorage.getItem("retornos")) || [
-  { os: "001", serie: "TESTE01", lojista: "Loja A", vendedor: "Carlos",
-    telefone: "", parecer: "", motivo: "", avisadoEm: "" }
-];
+let baterias = JSON.parse(localStorage.getItem("retornos")) || [];
 
 const cadastro = document.getElementById("cadastro");
 const filtro = document.getElementById("filtro");
 const lista = document.getElementById("lista");
+
+// Opções do Motivo (em maiúsculas, como os dados são salvos)
+const MOTIVOS = ["FORA DE GARANTIA DA FÁBRICA", "SÓ DESCARREGADA", "CX. DANIFICADA",
+                 "POLO DANIFICADO", "CERTIFICADO RASURADO"];
+// Motivos em que a fábrica não cobre a garantia
+const FORA_GARANTIA = ["FORA DE GARANTIA DA FÁBRICA", "CX. DANIFICADA",
+                       "POLO DANIFICADO", "CERTIFICADO RASURADO"];
 
 // --- PRAZO DA FÁBRICA ---
 const ESTOQUE_MESES = 3;   // meses de estoque que a fábrica concede
@@ -97,7 +101,7 @@ function desenhar() {
 
     // Parecer: lista de escolha
     const parecer = document.createElement("select");
-    ["", "Trocada", "Não trocada", "Só descarregada", "Fora da garantia de fábrica"].forEach(function (opcao) {
+    ["", "Trocada", "Não trocada"].forEach(function (opcao) {
       parecer.add(new Option(opcao || "Aguardando", opcao));
     });
     parecer.value = b.parecer;
@@ -109,7 +113,11 @@ function desenhar() {
     celula(linha, parecer);
 
     // Motivo: campo livre
-    const motivo = document.createElement("input");
+    const motivo = document.createElement("select");
+    const opcoes = MOTIVOS.slice();
+    if (b.motivo && !opcoes.includes(b.motivo)) opcoes.push(b.motivo);   // motivo antigo
+    motivo.add(new Option("-", ""));
+    opcoes.forEach(o => motivo.add(new Option(o, o)));
     motivo.value = b.motivo;
     motivo.addEventListener("change", function () {
       b.motivo = motivo.value;
@@ -160,7 +168,16 @@ function desenhar() {
       cadastro.querySelector("[type=submit]").textContent = "Salvar alterações";
       cadastro.scrollIntoView();
     });
-    celula(linha, editar);
+    const excluir = document.createElement("button");
+    excluir.textContent = "Excluir";
+    excluir.addEventListener("click", function () {
+      if (confirm("Excluir a bateria " + b.serie + "?")) {
+        if (editando === b) editando = null;
+        baterias = baterias.filter(x => x !== b);
+        atualizar();
+      }
+    });
+    celula(linha, editar).append(excluir);
 
     lista.appendChild(linha);
   });
@@ -208,7 +225,21 @@ cadastro.addEventListener("submit", function (evento) {
 });
 
 filtro.addEventListener("change", desenhar);
-atualizar();   // já converte os cadastros antigos
+// Remove o exemplo antigo (TESTE01) que ficou salvo no navegador
+baterias = baterias.filter(b => b.serie !== "TESTE01");
+
+// Cadastros antigos: os pareceres que saíram da lista viram "Não trocada" + motivo
+baterias.forEach(function (b) {
+  if (b.parecer === "Fora da garantia de fábrica") {
+    b.parecer = "Não trocada";
+    if (!b.motivo) b.motivo = "FORA DE GARANTIA DA FÁBRICA";
+  }
+  if (b.parecer === "Só descarregada") {
+    b.parecer = "Não trocada";
+    if (!b.motivo) b.motivo = "SÓ DESCARREGADA";
+  }
+});
+atualizar();   // já converte os cadastros antigos para maiúsculas
 
 // 6. Gera a planilha (CSV) das baterias que ainda não foram enviadas
 document.getElementById("gerar").addEventListener("click", function () {
@@ -272,7 +303,7 @@ document.getElementById("trocadas").addEventListener("click", function () {
 
 // 8. Planilha das baterias fora da garantia
 document.getElementById("fora").addEventListener("click", function () {
-  const escolhidas = baterias.filter(b => b.parecer.toLowerCase().startsWith("fora"));
+  const escolhidas = baterias.filter(b => b.parecer === "Não trocada" && FORA_GARANTIA.includes(b.motivo));
   if (escolhidas.length === 0) {
     alert("Nenhuma bateria fora da garantia.");
     return;
