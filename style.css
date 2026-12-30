@@ -1,0 +1,16 @@
+body { font-family: system-ui, sans-serif; background: #e9edf0; color: #17232e; padding: 16px; }
+form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+input, select, button { font: inherit; padding: 8px; border-radius: 6px; border: 1px solid #17232e; }
+button { background: #17232e; color: #fff; cursor: pointer; }
+.rolagem { overflow-x: auto; margin-top: 12px; }   /* tabela rola no celular */
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 8px; border-bottom: 1px solid #ccd3d9; text-align: left; }
+tr.avisar  { background: #fff1c2; }   /* falta avisar */
+tr.avisado { background: #d5f0dc; }   /* resolvido */
+td a { display: block; margin-bottom: 4px; }
+
+/* Mostra em maiúsculas o que se digita e o que está na tabela */
+input, select, td { text-transform: uppercase; }
+input::placeholder { text-transform: none; }
+
+.urgente { color: #b3261e; font-weight: bold; }

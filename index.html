@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retorno da fábrica</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Retorno da fábrica</h1>
+
+  <form id="cadastro">
+    <input name="os" placeholder="Número da OS" required>
+    <input name="serie" placeholder="Série" required>
+    <select name="marca" required>
+      <option value="">Marca</option>
+      <option>Eletran</option>
+      <option>Novatech</option>
+      <option>Excell</option>
+      <option>Ecoflex</option>
+      <option>Nertex</option>
+      <option>Motorlight</option>
+      <option>Varta</option>
+      <option>Tudor</option>
+      <option>Moura</option>
+    </select>
+    <input name="modelo" placeholder="Modelo" required>
+    <input name="observacao" placeholder="Observação">
+    <input name="lojista" placeholder="Lojista" required>
+    <input name="vendedor" placeholder="Vendedor" required>
+    <input name="telefone" type="tel" placeholder="Telefone do vendedor (opcional)">
+    <button type="submit">Adicionar bateria</button>
+  </form>
+
+  <p>
+    Planilha para a matriz:
+    <select id="grupo">
+      <option>Tudor,Motorlight</option>
+      <option>Excell,Ecoflex</option>
+      <option>Nertex</option>
+      <option>Moura</option>
+    </select>
+    <button type="button" id="gerar">Gerar planilha</button>
+    <button type="button" id="trocadas">Planilha de trocadas</button>
+    <button type="button" id="fora">Fora da garantia</button>
+  </p>
+
+  <label><input type="checkbox" id="filtro"> Mostrar só quem falta avisar</label>
+
+  <div class="rolagem">
+    <table>
+      <thead>
+        <tr><th>OS</th><th>Série</th><th>Marca</th><th>Modelo</th><th>Lojista</th><th>Vendedor</th>
+            <th>Parecer</th><th>Motivo</th><th>Situação</th><th>Limite da fábrica</th><th>Cadastro</th></tr>
+      </thead>
+      <tbody id="lista"></tbody>
+    </table>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
